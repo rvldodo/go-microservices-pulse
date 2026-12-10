@@ -24,8 +24,7 @@ func TestLoad(t *testing.T) {
 			c, err := Load(
 				"identity",
 				":8081",
-				func(k string) string { return tt.env[k] },
-			)
+				func(k string) string { return tt.env[k] }, Database)
 			if tt.wantErr == "" && err != nil {
 				t.Fatalf("unexpected error: %v", err)
 			}
@@ -37,5 +36,16 @@ func TestLoad(t *testing.T) {
 				t.Fatalf("wrong address or database: %+v", c)
 			}
 		})
+	}
+}
+
+func TestLoadNeeds(t *testing.T) {
+	prod := func(k string) string { return map[string]string{"PULSE_ENV": "prod"}[k] }
+	if _, err := Load("gateway", ":8080", prod); err != nil {
+		t.Fatalf("with no needs, got %v", err)
+	}
+	_, err := Load("gateway", ":8080", prod, Identity)
+	if err == nil || !strings.Contains(err.Error(), "IDENTITY_URL") {
+		t.Fatalf("got %v, want an error about IDENTITY_URL", err)
 	}
 }

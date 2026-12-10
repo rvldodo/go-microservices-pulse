@@ -1,0 +1,31 @@
+### 
+
+@gateway = http://localhost:8080
+
+
+### Create an organization
+
+# @name create
+
+POST {{gateway}}/v1/organizations HTTP/1.1
+Content-Type: application/json
+
+{
+  "name": "Acme inc",
+  "slug": "acme"
+}
+
+
+### Read it back
+
+# @name get
+
+GET {{gateway}}/v1/organizations/{{create.response.body.id}} HTTP/1.1
+Content-Type: application/json
+
+
+### An ID nobody has
+
+# @name missing
+
+GET {{gateway}}/v1/organizations/019b0000-00000-700000-80000-00000 HTTP/1.1
